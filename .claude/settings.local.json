@@ -1,8 +1,9 @@
 {
-  "outputStyle": "Ultra Concise",
   "permissions": {
     "allow": [
-      "Bash(cargo:*)"
+      "Bash(cargo:*)",
+      "Bash(rustc:*)"
     ]
-  }
+  },
+  "outputStyle": "Ultra Concise"
 }

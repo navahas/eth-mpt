@@ -1,4 +1,4 @@
-use crate::{hp, keccak};
+use crate::hp;
 use rlp::{RlpStream, Rlp};
 use thiserror::Error;
 
@@ -137,12 +137,7 @@ impl Node {
 impl NodeRef {
     pub fn from_node(node: &Node) -> Self {
         let rlp_data = node.to_rlp();
-        if rlp_data.len() < 32 {
-            NodeRef::Inline(rlp_data)
-        } else {
-            let hash = keccak::keccak256(&rlp_data);
-            NodeRef::Hash(hash)
-        }
+        NodeRef::Inline(rlp_data)
     }
 }
 

@@ -326,9 +326,21 @@ impl HexaryTrie {
                 let prefix_code = if shared_nibbles.len() % 2 == 0 { 0 } else { 1 };
                 let mut result = format!("{}{}: Extension prefix={} shared={}", spaces, prefix, prefix_code, shared_hex);
                 
-                if let Some(child_node) = self.resolve_node_ref(child) {
-                    result.push('\n');
-                    result.push_str(&self.dump_node(&child_node, indent + 1, ""));
+                match child {
+                    NodeRef::Inline(rlp_data) => {
+                        if let Ok(child_node) = Node::from_rlp(rlp_data) {
+                            result.push('\n');
+                            result.push_str(&self.dump_node(&child_node, indent + 1, ""));
+                        }
+                    }
+                    NodeRef::Hash(hash) => {
+                        if let Some(child_node) = self.node_storage.get(hash) {
+                            result.push('\n');
+                            result.push_str(&self.dump_node(child_node, indent + 1, ""));
+                        } else {
+                            result.push_str(&format!(" -> Hash({})", hex::encode(hash)));
+                        }
+                    }
                 }
                 
                 result
@@ -359,10 +371,22 @@ impl HexaryTrie {
                 
                 for (i, slot) in slots.iter().enumerate() {
                     if let Some(child_ref) = slot {
-                        if let Some(child_node) = self.resolve_node_ref(child_ref) {
-                            result.push('\n');
-                            let child_prefix = if i == 16 { "value".to_string() } else { format!("[{:x}]", i) };
-                            result.push_str(&self.dump_node(&child_node, indent + 1, &child_prefix));
+                        result.push('\n');
+                        let child_prefix = if i == 16 { "value".to_string() } else { format!("[{:x}]", i) };
+                        
+                        match child_ref {
+                            NodeRef::Inline(rlp_data) => {
+                                if let Ok(child_node) = Node::from_rlp(rlp_data) {
+                                    result.push_str(&self.dump_node(&child_node, indent + 1, &child_prefix));
+                                }
+                            }
+                            NodeRef::Hash(hash) => {
+                                if let Some(child_node) = self.node_storage.get(hash) {
+                                    result.push_str(&self.dump_node(child_node, indent + 1, &child_prefix));
+                                } else {
+                                    result.push_str(&format!("{}  {} -> Hash({})", spaces, child_prefix, hex::encode(hash)));
+                                }
+                            }
                         }
                     }
                 }
