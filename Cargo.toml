@@ -1,6 +1,17 @@
 [package]
 name = "eth-mpt"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 
 [dependencies]
+tiny-keccak = { version = "2", features = ["keccak"] }
+hex = "0.4"
+thiserror = "1"
+rlp = "0.5"
+
+[dev-dependencies]
+pretty_assertions = "1"
+
+[[bin]]
+name = "mpt"
+path = "src/bin/build.rs"
